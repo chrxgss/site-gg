@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O que é IA — Uma aula sobre inteligência artificial e contexto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @property --bg{ syntax:'<color>'; inherits:true; initial-value:#08070a; }
+  @property --bg-deep{ syntax:'<color>'; inherits:true; initial-value:#040305; }
+  @property --panel{ syntax:'<color>'; inherits:true; initial-value:#121014; }
+  @property --gold{ syntax:'<color>'; inherits:true; initial-value:#d9b26a; }
+  @property --gold-bright{ syntax:'<color>'; inherits:true; initial-value:#f0cd8a; }
+  @property --gold-dim{ syntax:'<color>'; inherits:true; initial-value:#8a6f3f; }
+  @property --dim{ syntax:'<color>'; inherits:true; initial-value:#a89b81; }
+  @property --line{ syntax:'<color>'; inherits:true; initial-value:rgba(217,178,106,0.14); }
+
+  :root{
+    --bg:#08070a;
+    --bg-deep:#040305;
+    --panel:#121014;
+    --gold:#d9b26a;
+    --gold-bright:#f0cd8a;
+    --gold-dim:#8a6f3f;
+    --blue:#5aa4ff;
+    --blue-soft:#a9cdff;
+    --violet:#9d7bf0;
+    --ink:#f3ecda;
+    --dim:#a89b81;
+    --line:rgba(217,178,106,0.14);
+    --radius:20px;
+    --cur-a:#5aa4ff;
+    --cur-b:#9d7bf0;
+    --cur-c:#f0cd8a;
+    transition:background-color .6s ease;
+  }
+
+  [data-theme="azul"]{
+    --bg:#050a14; --bg-deep:#03060f; --panel:#0d1526;
+    --gold:#7ab2ff; --gold-bright:#aed0ff; --gold-dim:#3f6a9e;
+    --dim:#8296b3; --line:rgba(122,178,255,0.16);
+  }
+  [data-theme="verde"]{
+    --bg:#06130d; --bg-deep:#030a07; --panel:#0e1f17;
+    --gold:#7ee0b8; --gold-bright:#a8f0d1; --gold-dim:#3f8a6f;
+    --dim:#82b3a0; --line:rgba(126,224,184,0.16);
+  }
+  [data-theme="vinho"]{
+    --bg:#150609; --bg-deep:#0a0304; --panel:#231016;
+    --gold:#f0899b; --gold-bright:#f7b8c4; --gold-dim:#9e4f5f;
+    --dim:#b38290; --line:rgba(240,137,155,0.16);
+  }
+  [data-theme="claro"]{
+    --bg:#f3ede0; --bg-deep:#e9e0cd; --panel:#fbf7ee;
+    --gold:#a3712f; --gold-bright:#8a5a1f; --gold-dim:#c99a52;
+    --dim:#6b6250; --line:rgba(120,90,40,0.18);
+    --ink:#241f16;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.65;
+    overflow-x:hidden;
+    cursor:none;
+    transition:background-color .6s ease, color .6s ease;
+  }
+
+  ::selection{background:var(--blue);color:#04070d;}
+
+  @media (hover:none), (pointer:coarse){
+    body{cursor:auto;}
+    .cursor-core,.cursor-aura,.cursor-ring,.side-nav{display:none !important;}
+  }
+
+  a, button{cursor:none; font-family:inherit;}
+
+  /* ================= CURSOR PERSONALIZÁVEL ================= */
+  .cursor-aura{
+    position:fixed; top:0; left:0;
+    width:120px; height:120px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9996;
+    background:radial-gradient(circle, var(--cur-a) 0%, var(--cur-b) 45%, transparent 72%);
+    filter:blur(22px);
+    opacity:.35;
+    mix-blend-mode:screen;
+    animation:auraPulse 3.2s ease-in-out infinite;
+    transition:background .4s ease;
+  }
+  .cursor-aura.rainbow{ animation:auraPulse 3.2s ease-in-out infinite, hueshift 3.5s linear infinite; }
+  @keyframes auraPulse{
+    0%,100%{transform:translate(-50%,-50%) scale(1);}
+    50%{transform:translate(-50%,-50%) scale(1.18);}
+  }
+  @keyframes hueshift{ from{ filter:blur(22px) hue-rotate(0deg);} to{ filter:blur(22px) hue-rotate(360deg);} }
+
+  .cursor-ring{
+    position:fixed; top:0; left:0;
+    width:38px; height:38px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9998;
+    background:conic-gradient(from 0deg, var(--cur-a), var(--cur-b), var(--cur-c), var(--cur-a));
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 1.6px), #fff calc(100% - 1.6px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 1.6px), #fff calc(100% - 1.6px));
+    animation:spin 2.6s linear infinite;
+    transition:width .22s cubic-bezier(.2,.9,.3,1.3), height .22s cubic-bezier(.2,.9,.3,1.3), opacity .2s;
+  }
+  .cursor-ring.rainbow{ animation:spin 2.6s linear infinite, hueshift2 3.5s linear infinite; }
+  @keyframes hueshift2{ from{ filter:hue-rotate(0deg);} to{ filter:hue-rotate(360deg);} }
+  @keyframes spin{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
+  .cursor-ring.big{ width:64px; height:64px; }
+  .cursor-ring.text{ width:3px; height:24px; border-radius:2px; animation:none; background:linear-gradient(var(--cur-a), var(--cur-c)); -webkit-mask:none; mask:none; }
+
+  .cursor-core{
+    position:fixed; top:0; left:0;
+    width:9px; height:9px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9999;
+    background:radial-gradient(circle at 35% 30%, #fff, var(--cur-a) 45%, var(--cur-b) 100%);
+    box-shadow:0 0 10px 2px var(--cur-a), 0 0 22px 8px rgba(157,123,240,0.35);
+    transition:background .4s ease;
+  }
+  .cursor-core.rainbow{ animation:hueshift2 3.5s linear infinite; }
+
+  .spark{
+    position:fixed; width:3px; height:3px; border-radius:50%;
+    pointer-events:none; z-index:9997;
+    background:var(--cur-c);
+    box-shadow:0 0 6px 1px var(--cur-c);
+    animation:sparkfade .85s ease-out forwards;
+  }
+  @keyframes sparkfade{ to{opacity:0; transform:translateY(16px) scale(.3);} }
+
+  /* ================= PAINEL DE PERSONALIZAÇÃO ================= */
+  .palette-toggle{
+    position:fixed; left:26px; bottom:26px; z-index:9995;
+    width:42px; height:42px; border-radius:50%;
+    background:rgba(10,9,11,0.35);
+    border:1px solid var(--line);
+    backdrop-filter:blur(8px);
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+    transition:background-color .4s ease, border-color .5s ease, transform .25s ease;
+  }
+  .palette-toggle:hover{ transform:scale(1.08); background:rgba(10,9,11,0.55); }
+
+  .palette{
+    position:fixed; left:26px; bottom:78px; z-index:9995;
+    background:rgba(10,9,11,0.22);
+    border:1px solid var(--line);
+    backdrop-filter:blur(6px);
+    padding:16px 18px;
+    border-radius:20px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    color:var(--dim);
+    letter-spacing:.06em;
+    display:flex; flex-direction:column; gap:12px;
+    max-width:230px;
+    transition:background-color .5s ease, border-color .5s ease, opacity .3s ease, transform .3s ease;
+    opacity:0;
+    transform:translateY(10px);
+    pointer-events:none;
+  }
+  .palette.open{
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+  }
+  .palette:hover{ background:rgba(10,9,11,0.5); }
+  .palette .grp-label{
+    text-transform:uppercase; font-size:9.5px; letter-spacing:.12em; color:var(--gold);
+    margin-bottom:2px;
+    text-shadow:0 1px 4px rgba(0,0,0,0.6);
+  }
+  .palette .row{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .swatch{
+    width:17px; height:17px;
+    border-radius:50%;
+    border:1.5px solid rgba(255,255,255,0.25);
+    transition:transform .2s, border-color .2s;
+    flex:0 0 auto;
+  }
+  .swatch:hover{transform:scale(1.2);}
+  .swatch.active{border-color:#fff; transform:scale(1.15);}
+  .swatch.rainbow-sw{
+    background:conic-gradient(red,orange,yellow,green,blue,violet,red);
+  }
+  .theme-sw{
+    width:22px; height:22px; border-radius:7px;
+    border:1.5px solid rgba(255,255,255,0.2);
+    transition:transform .2s, border-color .2s;
+    flex:0 0 auto;
+  }
+  .theme-sw:hover{ transform:scale(1.1); }
+  .theme-sw.active{ border-color:#fff; transform:scale(1.08); }
+
+  /* ================= FUNDO ================= */
+  .bg-glow{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(680px 460px at 18% 8%, color-mix(in srgb, var(--gold) 40%, transparent), transparent 60%),
+      radial-gradient(600px 500px at 88% 30%, rgba(90,164,255,0.06), transparent 60%),
+      radial-gradient(800px 600px at 50% 100%, rgba(157,123,240,0.06), transparent 65%);
+    transition:background .6s ease;
+  }
+  .bg-grain{
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.35;
+    background-image: radial-gradient(rgba(217,178,106,0.09) 1px, transparent 1px);
+    background-size:3px 3px;
+    mix-blend-mode:overlay;
+  }
+
+  .progress-bar{
+    position:fixed; top:0; left:0; height:3px; width:0%;
+    background:linear-gradient(90deg, var(--blue), var(--violet), var(--gold));
+    z-index:9994;
+    transition:width .08s linear;
+  }
+
+  .side-nav{
+    position:fixed; right:28px; top:50%; transform:translateY(-50%);
+    z-index:200;
+    display:flex; flex-direction:column; gap:18px;
+  }
+  .side-nav button{
+    width:9px; height:9px; border-radius:50%;
+    background:transparent;
+    border:1.4px solid var(--line);
+    position:relative;
+    transition:all .3s;
+  }
+  .side-nav button::after{
+    content:attr(data-label);
+    position:absolute; right:22px; top:50%; transform:translateY(-50%);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; letter-spacing:.08em;
+    color:var(--dim); white-space:nowrap;
+    opacity:0; transition:opacity .25s;
+    pointer-events:none;
+  }
+  .side-nav button:hover::after{opacity:1;}
+  .side-nav button.active{
+    background:var(--gold);
+    border-color:var(--gold);
+    box-shadow:0 0 10px 2px rgba(217,178,106,0.5);
+  }
+  @media (max-width:900px){ .side-nav{display:none;} }
+  @media (max-width:640px){
+    .palette{ max-width:180px; left:14px; bottom:70px; padding:12px 14px;}
+    .palette-toggle{ left:14px; bottom:14px; }
+  }
+
+  section, header, footer{position:relative; z-index:1;}
+  .wrap{max-width:980px; margin:0 auto; padding:0 32px;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--gold);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:22px;
+    transition:color .5s ease;
+  }
+  .eyebrow::before{
+    content:""; width:22px; height:1px;
+    background:linear-gradient(90deg, var(--gold), transparent);
+    display:inline-block;
+  }
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    color:var(--ink);
+    letter-spacing:-.01em;
+    transition:color .5s ease;
+  }
+
+  /* ================= HERO ================= */
+  header.hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:130px 0 80px;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+    transition:border-color .5s ease;
+  }
+  #network{ position:absolute; inset:0; width:100%; height:100%; opacity:.55; z-index:0; }
+  header.hero .wrap{position:relative; z-index:2;}
+
+  .hero h1{ font-size:clamp(2.6rem, 6.2vw, 5.2rem); line-height:1.05; max-width:840px; }
+  .hero h1 em{
+    font-style:italic;
+    background:linear-gradient(100deg, var(--gold-bright), var(--violet) 55%, var(--blue));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    background-size:200% auto;
+    animation:shine 5s linear infinite;
+  }
+  @keyframes shine{ to{ background-position:200% center; } }
+
+  .hero p.lede{ margin-top:30px; max-width:580px; font-size:1.18rem; color:var(--dim); transition:color .5s ease; }
+
+  .hero-foot{
+    margin-top:66px; display:flex; gap:52px; flex-wrap:wrap;
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px;
+    color:var(--dim); letter-spacing:.05em;
+  }
+  .hero-foot strong{
+    display:block; color:var(--gold-bright);
+    font-size:1.7rem; font-family:'Fraunces', serif; font-weight:600;
+    margin-bottom:3px; transition:color .5s ease;
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--dim); display:flex; flex-direction:column; align-items:center; gap:10px; opacity:.75;
+    z-index:2;
+  }
+  .scroll-cue span{ width:1px; height:36px; background:linear-gradient(var(--gold), transparent); animation:pulse 1.8s infinite; }
+  @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+
+  section{padding:130px 0; border-bottom:1px solid var(--line); transition:border-color .5s ease;}
+
+  .section-head{ display:grid; grid-template-columns:1fr 1.4fr; gap:48px; margin-bottom:60px; }
+  .section-head h2{ font-size:clamp(2rem,3.6vw,2.9rem); line-height:1.12; }
+  .section-head .side p{ color:var(--dim); font-size:1.05rem; max-width:460px; transition:color .5s ease; }
+  .section-head .side p + p{ margin-top:14px; }
+  @media (max-width:760px){ .section-head{grid-template-columns:1fr;} }
+
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; perspective:1000px; }
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-bottom:56px; }
+  @media (max-width:760px){ .grid-3{grid-template-columns:1fr;} .grid-4{grid-template-columns:1fr 1fr;} }
+  @media (max-width:520px){ .grid-4{grid-template-columns:1fr;} }
+
+  .card{
+    background:linear-gradient(160deg, rgba(217,178,106,0.045), rgba(255,255,255,0.01));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:32px 26px;
+    transition:border-color .3s, background .3s, box-shadow .3s, transform .12s ease-out;
+    transform-style:preserve-3d;
+    will-change:transform;
+  }
+  .card:hover{
+    border-color:var(--gold);
+    background:linear-gradient(160deg, rgba(217,178,106,0.09), rgba(255,255,255,0.02));
+    box-shadow:0 18px 40px -20px rgba(217,178,106,0.35);
+  }
+  .card .num{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--blue-soft);
+    letter-spacing:.1em; margin-bottom:18px; display:block;
+  }
+  .card h3{ font-size:1.3rem; margin-bottom:10px; font-weight:600; }
+  .card p{ color:var(--dim); font-size:.98rem; transition:color .5s ease; }
+
+  .card-sm{ padding:24px 20px; }
+  .card-sm .ico{ font-size:1.6rem; margin-bottom:14px; display:block; }
+  .card-sm h4{ font-family:'Fraunces', serif; font-size:1.05rem; font-weight:600; margin-bottom:8px; color:var(--ink); }
+  .card-sm p{ color:var(--dim); font-size:.88rem; }
+
+  .subhead{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:500;
+    font-size:1.5rem; margin:64px 0 26px; color:var(--ink);
+  }
+  .subhead:first-of-type{ margin-top:0; }
+
+  .demo{
+    background:linear-gradient(155deg, var(--panel), var(--bg-deep));
+    border:1px solid var(--line);
+    border-radius:26px; padding:52px;
+    display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    transition:border-color .5s ease;
+  }
+  @media (max-width:760px){ .demo{grid-template-columns:1fr; padding:32px;} }
+
+  .demo-word{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size:clamp(2.6rem,7vw,4.5rem); color:var(--gold-bright); line-height:1;
+    transition:color .5s ease;
+  }
+  .demo-caption{ font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--dim); margin-top:16px; min-height:40px; }
+  .demo-btns{ display:flex; gap:12px; margin-top:28px; flex-wrap:wrap; }
+  .chip{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.04em;
+    padding:11px 18px; border-radius:999px; border:1px solid var(--line);
+    background:transparent; color:var(--dim); transition:color .25s, border-color .25s, background .25s;
+    will-change:transform;
+  }
+  .chip:hover{ border-color:var(--blue); color:var(--ink); }
+  .chip.active{
+    background:linear-gradient(100deg, var(--blue), var(--violet));
+    border-color:var(--blue); color:#04070d; font-weight:600;
+  }
+  .demo-visual{
+    display:flex; align-items:center; justify-content:center; font-size:5.6rem;
+    filter:drop-shadow(0 10px 30px rgba(217,178,106,0.25));
+    transition:transform .4s ease;
+  }
+
+  /* ---------- comparativo sem/com contexto ---------- */
+  .compare{
+    margin-top:36px;
+    background:linear-gradient(155deg, var(--panel), var(--bg-deep));
+    border:1px solid var(--line);
+    border-radius:26px; padding:48px;
+    transition:border-color .5s ease;
+  }
+  @media (max-width:760px){ .compare{padding:30px;} }
+  .compare-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; margin-bottom:30px; }
+  .compare-head h3{ font-size:1.4rem; max-width:480px; }
+  .toggle{
+    display:flex; background:var(--bg-deep); border:1px solid var(--line);
+    border-radius:999px; padding:4px; gap:2px;
+  }
+  .toggle button{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px;
+    padding:9px 16px; border-radius:999px; color:var(--dim);
+    background:transparent; letter-spacing:.04em;
+    transition:all .3s;
+  }
+  .toggle button.active{
+    background:linear-gradient(100deg, var(--blue), var(--violet));
+    color:#04070d; font-weight:600;
+  }
+  .compare-body{ position:relative; min-height:190px; }
+  .compare-panel{
+    position:absolute; inset:0;
+    opacity:0; transform:translateY(10px);
+    pointer-events:none;
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  .compare-panel.active{ opacity:1; transform:translateY(0); pointer-events:auto; position:relative; }
+  .compare-panel .row{ display:flex; gap:14px; margin-bottom:16px; align-items:flex-start; font-family:'IBM Plex Mono', monospace; font-size:13px; }
+  .compare-panel .who{ flex:0 0 70px; color:var(--gold); }
+  .compare-panel .msg{ color:var(--dim); }
+  .compare-panel .msg.answer{ color:var(--ink); }
+  .compare-panel .tagline{
+    display:inline-block; margin-top:14px; font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:.06em; padding:6px 12px; border-radius:999px;
+  }
+  .tagline.bad{ color:#f0899b; border:1px solid rgba(240,137,155,0.4); }
+  .tagline.good{ color:#7ee0b8; border:1px solid rgba(126,224,184,0.4); }
+
+  .tips{
+    margin-top:56px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+  }
+  @media (max-width:760px){ .tips{grid-template-columns:1fr;} }
+  .tip{
+    border-left:2px solid var(--gold);
+    padding-left:18px;
+  }
+  .tip .n{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--gold); letter-spacing:.1em; }
+  .tip p{ color:var(--dim); font-size:.95rem; margin-top:6px; }
+
+  .proposal{
+    background:linear-gradient(165deg, rgba(217,178,106,0.09), rgba(255,255,255,0.01) 55%);
+    border:1px solid var(--line); border-radius:28px; padding:58px;
+    position:relative; overflow:hidden; transition:border-color .5s ease;
+  }
+  .proposal::before{
+    content:""; position:absolute; top:-120px; right:-120px; width:340px; height:340px;
+    background:radial-gradient(circle, rgba(157,123,240,0.18), transparent 70%);
+    pointer-events:none;
+  }
+  @media (max-width:760px){ .proposal{padding:34px;} }
+
+  .proposal h3{ font-size:clamp(1.8rem,4vw,2.55rem); max-width:660px; margin-bottom:18px; line-height:1.15; }
+  .proposal > p{ color:var(--dim); max-width:650px; font-size:1.02rem; }
+
+  .proposal .why{ margin-top:40px; display:grid; grid-template-columns:repeat(2,1fr); gap:30px; }
+  @media (max-width:700px){ .proposal .why{grid-template-columns:1fr;} }
+  .why-item .tag{
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--gold);
+    letter-spacing:.1em; text-transform:uppercase; display:block; margin-bottom:8px;
+  }
+  .why-item p{ color:var(--dim); font-size:.98rem; }
+
+  .mock{
+    margin-top:46px; background:var(--bg-deep); border:1px solid var(--line);
+    border-radius:18px; padding:26px 28px; font-family:'IBM Plex Mono', monospace; font-size:13px;
+    transition:border-color .5s ease;
+  }
+  .mock .row{ display:flex; gap:14px; margin-bottom:16px; align-items:flex-start; }
+  .mock .who{ color:var(--gold); flex:0 0 70px; }
+  .mock .msg{ color:var(--dim); }
+  .mock .msg.hidden{ display:none; }
+  .typing{ display:inline-flex; gap:4px; }
+  .typing span{ width:6px; height:6px; border-radius:50%; background:var(--blue-soft); animation:bounce 1.1s infinite ease-in-out; }
+  .typing span:nth-child(2){ animation-delay:.15s; }
+  .typing span:nth-child(3){ animation-delay:.3s; }
+  @keyframes bounce{ 0%,60%,100%{ transform:translateY(0); opacity:.5;} 30%{ transform:translateY(-5px); opacity:1;} }
+
+  .mock .confirm{
+    display:inline-block; margin-top:12px; padding:7px 14px; border-radius:999px;
+    color:var(--blue-soft); border:1px solid rgba(90,164,255,0.45); font-size:11.5px; margin-right:8px;
+    transition:all .2s;
+  }
+  .mock .confirm:hover{ background:rgba(90,164,255,0.12); border-color:var(--blue); }
+
+  footer{ padding:76px 0 54px; text-align:center; }
+  footer .mark{ font-family:'Fraunces', serif; font-style:italic; font-size:1.55rem; color:var(--gold-bright); margin-bottom:14px; transition:color .5s ease; }
+  footer p{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--dim); letter-spacing:.06em; }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="bg-grain"></div>
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="side-nav" id="sideNav">
+  <button data-target="hero" data-label="início"></button>
+  <button data-target="ia" data-label="o que é IA"></button>
+  <button data-target="contexto" data-label="contexto"></button>
+  <button data-target="proposta" data-label="proposta"></button>
+</nav>
+
+<button class="palette-toggle" id="paletteToggle" title="personalizar">🎨</button>
+<div class="palette" id="palettePanel">
+  <div>
+    <div class="grp-label">cor do cursor</div>
+    <div class="row">
+      <span class="swatch active" data-a="#5aa4ff" data-b="#9d7bf0" data-c="#f0cd8a" style="background:linear-gradient(135deg,#5aa4ff,#9d7bf0)"></span>
+      <span class="swatch" data-a="#f0cd8a" data-b="#e0855f" data-c="#5aa4ff" style="background:linear-gradient(135deg,#f0cd8a,#e0855f)"></span>
+      <span class="swatch" data-a="#7ee0b8" data-b="#5aa4ff" data-c="#f0cd8a" style="background:linear-gradient(135deg,#7ee0b8,#5aa4ff)"></span>
+      <span class="swatch" data-a="#f06a9d" data-b="#9d7bf0" data-c="#5aa4ff" style="background:linear-gradient(135deg,#f06a9d,#9d7bf0)"></span>
+      <span class="swatch" data-a="#f0e6c8" data-b="#c9a24b" data-c="#f0899b" style="background:linear-gradient(135deg,#f0e6c8,#c9a24b)"></span>
+      <span class="swatch rainbow-sw" data-rainbow="true"></span>
+    </div>
+  </div>
+  <div>
+    <div class="grp-label">fundo do site</div>
+    <div class="row">
+      <span class="theme-sw active" data-theme="" style="background:linear-gradient(135deg,#08070a,#d9b26a)" title="Preto & Dourado"></span>
+      <span class="theme-sw" data-theme="azul" style="background:linear-gradient(135deg,#050a14,#7ab2ff)" title="Azul profundo"></span>
+      <span class="theme-sw" data-theme="verde" style="background:linear-gradient(135deg,#06130d,#7ee0b8)" title="Verde esmeralda"></span>
+      <span class="theme-sw" data-theme="vinho" style="background:linear-gradient(135deg,#150609,#f0899b)" title="Vinho"></span>
+      <span class="theme-sw" data-theme="claro" style="background:linear-gradient(135deg,#f3ede0,#a3712f)" title="Claro"></span>
+    </div>
+  </div>
+</div>
+
+<div class="cursor-aura" id="cursorAura"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="cursor-core" id="cursorCore"></div>
+
+<header class="hero" id="hero">
+  <canvas id="network"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">Aula rápida · Inteligência Artificial</div>
+    <h1>Uma IA não pensa como você.<br>Mas <em>entende</em> melhor quando<br>você lhe dá contexto.</h1>
+    <p class="lede">Este é um pequeno guia sobre o que é inteligência artificial, por que o contexto muda tudo o que ela responde — e uma função nova que ela ainda não tem, mas deveria.</p>
+
+    <div class="hero-foot">
+      <div><strong>01</strong>O que é IA</div>
+      <div><strong>02</strong>O que é contexto</div>
+      <div><strong>03</strong>Uma função proposta</div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span></span>role para começar</div>
+</header>
+
+<section id="ia">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>O que é <br>Inteligência Artificial?</h2>
+      <div class="side">
+        <p>IA é o nome que damos a sistemas de computador treinados para reconhecer padrões em enormes quantidades de dados — texto, imagens, sons — e usar esses padrões para gerar respostas, previsões ou decisões novas.</p>
+        <p>Ela não "sabe" as coisas como um ser humano sabe. Ela calcula, a cada palavra, qual é a continuação mais provável e mais útil, com base em tudo o que aprendeu antes.</p>
+      </div>
+    </div>
+
+    <div class="grid-3 reveal">
+      <div class="card">
+        <span class="num">01</span>
+        <h3>Aprende com exemplos</h3>
+        <p>Em vez de seguir regras fixas escritas por um programador, a IA observa milhões de exemplos e aprende sozinha os padrões escondidos entre eles.</p>
+      </div>
+      <div class="card">
+        <span class="num">02</span>
+        <h3>Prevê, não "sabe"</h3>
+        <p>Cada resposta é uma previsão estatística da melhor sequência de palavras — construída passo a passo, uma peça de cada vez.</p>
+      </div>
+      <div class="card">
+        <span class="num">03</span>
+        <h3>Melhora com dados</h3>
+        <p>Quanto mais exemplos de qualidade um modelo recebe durante o treinamento, mais refinada e precisa tende a ser sua compreensão do mundo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contexto">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>O que é contexto,<br>na prática?</h2>
+      <div class="side">
+        <p>Contexto é toda a informação ao redor de uma palavra ou pergunta que muda o seu significado. Sem contexto, uma IA — como uma pessoa distraída — pode entender exatamente a coisa errada.</p>
+        <p>Existem vários tipos de contexto que uma conversa carrega ao mesmo tempo, e a IA precisa equilibrar todos eles para responder bem.</p>
+      </div>
+    </div>
+
+    <div class="grid-4 reveal">
+      <div class="card card-sm">
+        <span class="ico">💬</span>
+        <h4>Conversacional</h4>
+        <p>Tudo o que já foi dito antes na mesma conversa. Mudar de assunto sem avisar pode confundir os dois temas.</p>
+      </div>
+      <div class="card card-sm">
+        <span class="ico">🌎</span>
+        <h4>Cultural e regional</h4>
+        <p>Gírias e expressões mudam de sentido conforme o país. "Bicho" no Brasil não é o mesmo "bicho" em Portugal.</p>
+      </div>
+      <div class="card card-sm">
+        <span class="ico">🕓</span>
+        <h4>Temporal</h4>
+        <p>O que era verdade ontem pode não ser hoje. Uma IA sem dado atualizado responde como se o tempo tivesse parado.</p>
+      </div>
+      <div class="card card-sm">
+        <span class="ico">🧩</span>
+        <h4>Técnico / domínio</h4>
+        <p>"Classe" significa algo diferente para um professor, um programador e um passageiro de avião.</p>
+      </div>
+    </div>
+
+    <div class="subhead">1. Uma palavra, três significados</div>
+    <div class="demo reveal">
+      <div>
+        <div class="demo-word" id="demoWord">manga</div>
+        <div class="demo-caption" id="demoCaption">Escolha um contexto para revelar o significado.</div>
+        <div class="demo-btns">
+          <button class="chip" data-ctx="fruta">🍈 receita de suco</button>
+          <button class="chip" data-ctx="roupa">👕 loja de roupas</button>
+          <button class="chip" data-ctx="mangueira">🚿 conserto de jardim</button>
+        </div>
+      </div>
+      <div class="demo-visual" id="demoVisual">✨</div>
+    </div>
+
+    <div class="subhead">2. A mesma pergunta, resposta completamente diferente</div>
+    <div class="compare reveal">
+      <div class="compare-head">
+        <h3>Veja como a ausência de contexto muda tudo o que a IA consegue responder.</h3>
+        <div class="toggle">
+          <button class="t-btn active" data-c="sem">Sem contexto</button>
+          <button class="t-btn" data-c="com">Com contexto</button>
+        </div>
+      </div>
+      <div class="compare-body">
+        <div class="compare-panel active" data-panel="sem">
+          <div class="row"><div class="who">você</div><div class="msg">"isso está certo?"</div></div>
+          <div class="row"><div class="who">IA</div><div class="msg answer">Não tenho certeza do que você está perguntando — pode me enviar o texto, o cálculo ou a imagem que quer que eu revise?</div></div>
+          <span class="tagline bad">✕ resposta genérica, não resolve nada</span>
+        </div>
+        <div class="compare-panel" data-panel="com">
+          <div class="row"><div class="who">você</div><div class="msg">"escrevi este e-mail pro meu chefe pedindo férias: 'Prezado, gostaria de solicitar 10 dias a partir de dia 20.' Isso está certo?"</div></div>
+          <div class="row"><div class="who">IA</div><div class="msg answer">Está claro e educado. Só sugiro adicionar a data de retorno e agradecer no fechamento, para facilitar a aprovação do seu chefe.</div></div>
+          <span class="tagline good">✓ resposta específica e útil</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tips reveal">
+      <div class="tip">
+        <div class="n">DICA 01</div>
+        <p>Diga o objetivo final, não só a tarefa — "para postar no LinkedIn" muda o tom da resposta.</p>
+      </div>
+      <div class="tip">
+        <div class="n">DICA 02</div>
+        <p>Cole o texto, código ou dado real em vez de descrevê-lo de memória — reduz suposições erradas.</p>
+      </div>
+      <div class="tip">
+        <div class="n">DICA 03</div>
+        <p>Corrija a IA assim que ela entender errado — o contexto certo economiza várias trocas de mensagem.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="proposta">
+  <div class="wrap">
+    <div class="eyebrow reveal">Proposta · Nova função</div>
+    <div class="proposal reveal" id="proposalBox">
+      <h3>O "Verificador de Contexto": a IA mostra, antes de responder, o que ela entendeu — e deixa você corrigir.</h3>
+      <p>Hoje, quando uma pergunta é ambígua, a IA escolhe um contexto sozinha e simplesmente responde. Se ela escolher errado, o usuário só descobre depois de ler a resposta inteira. Essa função inverteria a ordem: antes de responder, a IA revelaria em uma linha o contexto que assumiu, permitindo confirmar ou corrigir com um clique — como um médico repetindo o sintoma antes de dar o diagnóstico.</p>
+
+      <div class="mock">
+        <div class="row">
+          <div class="who">você</div>
+          <div class="msg">"me explica como cuidar da manga"</div>
+        </div>
+        <div class="row">
+          <div class="who">IA</div>
+          <div class="msg">
+            <span class="typing" id="typingDots"><span></span><span></span><span></span></span>
+            <span class="msg hidden" id="aiMsg">
+              Entendi como <strong style="color:var(--ink)">manga = fruta</strong>. É isso mesmo?
+              <br>
+              <span class="confirm">✓ sim, continue</span>
+              <span class="confirm">✎ não, é outra coisa</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="why">
+        <div class="why-item">
+          <span class="tag">Por que deveria existir</span>
+          <p>A maior parte dos erros de uma IA não vem de falta de conhecimento — vem de um contexto mal interpretado. Tornar essa suposição visível transforma um erro silencioso em uma correção rápida.</p>
+        </div>
+        <div class="why-item">
+          <span class="tag">O que ela ensina</span>
+          <p>Ao ver o próprio raciocínio exposto, o usuário aprende a formular perguntas mais claras — a função educa enquanto responde, e não apenas resolve.</p>
+        </div>
+        <div class="why-item">
+          <span class="tag">Onde mais importa</span>
+          <p>Em áreas sensíveis — saúde, direito, finanças — confirmar o contexto antes de responder pode evitar que um mal-entendido pequeno vire um conselho perigoso.</p>
+        </div>
+        <div class="why-item">
+          <span class="tag">Custo baixo, ganho alto</span>
+          <p>Não exige mais "inteligência" do modelo, apenas mais transparência: expor um passo de raciocínio que a IA já faz internamente, mas hoje esconde do usuário.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="mark">fim da aula.</div>
+    <p>escrito em preto, dourado e contexto — 2026</p>
+  </div>
+</footer>
+
+<script>
+  /* ============ PAINEL RECOLHÍVEL ============ */
+  const paletteToggle = document.getElementById('paletteToggle');
+  const palettePanel = document.getElementById('palettePanel');
+  paletteToggle.addEventListener('click', ()=>{
+    palettePanel.classList.toggle('open');
+  });
+  document.addEventListener('click', (e)=>{
+    if(!palettePanel.contains(e.target) && !paletteToggle.contains(e.target)){
+      palettePanel.classList.remove('open');
+    }
+  });
+
+  /* ============ CURSOR ============ */
+  const core = document.getElementById('cursorCore');
+  const ring = document.getElementById('cursorRing');
+  const aura = document.getElementById('cursorAura');
+  let mx=0, my=0, rx=0, ry=0, ax=0, ay=0;
+  let lastSpark = 0;
+
+  window.addEventListener('mousemove', (e)=>{
+    mx = e.clientX; my = e.clientY;
+    core.style.transform = `translate(${mx-4.5}px, ${my-4.5}px)`;
+    const now = Date.now();
+    if(now - lastSpark > 60){
+      lastSpark = now;
+      const s = document.createElement('div');
+      s.className='spark';
+      s.style.left = (mx + (Math.random()*8-4)) + 'px';
+      s.style.top = (my + (Math.random()*8-4)) + 'px';
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(), 850);
+    }
+  });
+
+  function animateCursor(){
+    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    ring.style.transform = `translate(-50%,-50%)`;
+    ax += (mx - ax) * 0.08; ay += (my - ay) * 0.08;
+    aura.style.left = ax + 'px'; aura.style.top = ay + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  document.querySelectorAll('a, button, .card, .chip, .theme-sw, .swatch, .palette-toggle').forEach(el=>{
+    el.addEventListener('mouseenter', ()=> ring.classList.add('big'));
+    el.addEventListener('mouseleave', ()=> ring.classList.remove('big'));
+  });
+  document.querySelectorAll('h1, h2, h3, p').forEach(el=>{
+    el.addEventListener('mouseenter', ()=> ring.classList.add('text'));
+    el.addEventListener('mouseleave', ()=> ring.classList.remove('text'));
+  });
+
+  /* paleta de cor do cursor */
+  document.querySelectorAll('.swatch').forEach(sw=>{
+    sw.addEventListener('click', ()=>{
+      document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+      sw.classList.add('active');
+      if(sw.dataset.rainbow){
+        core.classList.add('rainbow'); ring.classList.add('rainbow'); aura.classList.add('rainbow');
+      } else {
+        core.classList.remove('rainbow'); ring.classList.remove('rainbow'); aura.classList.remove('rainbow');
+        const root = document.documentElement.style;
+        root.setProperty('--cur-a', sw.dataset.a);
+        root.setProperty('--cur-b', sw.dataset.b);
+        root.setProperty('--cur-c', sw.dataset.c);
+      }
+    });
+  });
+
+  /* seletor de tema de fundo */
+  document.querySelectorAll('.theme-sw').forEach(sw=>{
+    sw.addEventListener('click', ()=>{
+      document.querySelectorAll('.theme-sw').forEach(s=>s.classList.remove('active'));
+      sw.classList.add('active');
+      if(sw.dataset.theme){
+        document.documentElement.setAttribute('data-theme', sw.dataset.theme);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    });
+  });
+
+  /* ============ BARRA DE PROGRESSO ============ */
+  const bar = document.getElementById('progressBar');
+  window.addEventListener('scroll', ()=>{
+    const h = document.documentElement;
+    const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    bar.style.width = pct + '%';
+  });
+
+  /* ============ NAV LATERAL ============ */
+  const navBtns = document.querySelectorAll('.side-nav button');
+  navBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById(btn.dataset.target).scrollIntoView({behavior:'smooth'});
+    });
+  });
+  const navSections = ['hero','ia','contexto','proposta'].map(id=>document.getElementById(id));
+  const navIO = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        navBtns.forEach(b=>b.classList.toggle('active', b.dataset.target === en.target.id));
+      }
+    });
+  }, {threshold:.5});
+  navSections.forEach(s=>navIO.observe(s));
+
+  /* ============ SCROLL REVEAL ============ */
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); } });
+  }, {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ============ TILT 3D NOS CARDS ============ */
+  document.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('mousemove', (e)=>{
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `translateY(-5px) rotateX(${py*-8}deg) rotateY(${px*8}deg)`;
+    });
+    card.addEventListener('mouseleave', ()=>{ card.style.transform = 'translateY(0) rotateX(0) rotateY(0)'; });
+  });
+
+  /* ============ BOTÕES MAGNÉTICOS ============ */
+  document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('mousemove', (e)=>{
+      const r = chip.getBoundingClientRect();
+      const dx = (e.clientX - r.left - r.width/2) * 0.3;
+      const dy = (e.clientY - r.top - r.height/2) * 0.3;
+      chip.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    chip.addEventListener('mouseleave', ()=>{ chip.style.transform = 'translate(0,0)'; });
+  });
+
+  /* ============ DEMO "manga" ============ */
+  const contexts = {
+    fruta: { caption: '🍈 Contexto: culinária → "manga" é a fruta tropical doce, ótima para sucos e vitaminas.', visual: '🥭' },
+    roupa: { caption: '👕 Contexto: vestuário → "manga" é a parte da camisa que cobre o braço.', visual: '👔' },
+    mangueira: { caption: '🚿 Contexto: jardim → "manga" pode confundir com "mangueira", o tubo de regar plantas.', visual: '🌱' }
+  };
+  const caption = document.getElementById('demoCaption');
+  const visual = document.getElementById('demoVisual');
+  document.querySelectorAll('.demo-btns .chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.demo-btns .chip').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const c = contexts[btn.dataset.ctx];
+      caption.textContent = c.caption;
+      visual.style.transform = 'scale(0.7)';
+      setTimeout(()=>{ visual.textContent = c.visual; visual.style.transform = 'scale(1)'; }, 160);
+    });
+  });
+
+  /* ============ TOGGLE sem/com contexto ============ */
+  document.querySelectorAll('.t-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.t-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.compare-panel').forEach(p=>{
+        p.classList.toggle('active', p.dataset.panel === btn.dataset.c);
+      });
+    });
+  });
+
+  /* ============ TYPING INDICATOR NO MOCKUP ============ */
+  const proposalBox = document.getElementById('proposalBox');
+  const typingDots = document.getElementById('typingDots');
+  const aiMsg = document.getElementById('aiMsg');
+  const typeIO = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        setTimeout(()=>{ typingDots.style.display='none'; aiMsg.classList.remove('hidden'); }, 1100);
+        typeIO.disconnect();
+      }
+    });
+  }, {threshold:.4});
+  typeIO.observe(proposalBox);
+
+  /* ============ REDE NEURAL NO HERO (canvas) ============ */
+  const canvas = document.getElementById('network');
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes = [];
+  const colors = ['#5aa4ff','#9d7bf0','#d9b26a'];
+
+  function resize(){ W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+  function initNodes(){
+    const count = Math.min(60, Math.floor(W/22));
+    nodes = Array.from({length:count}, ()=>({
+      x:Math.random()*W, y:Math.random()*H,
+      vx:(Math.random()-0.5)*0.25, vy:(Math.random()-0.5)*0.25,
+      c: colors[Math.floor(Math.random()*colors.length)]
+    }));
+  }
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    nodes.forEach(n=>{
+      n.x += n.vx; n.y += n.vy;
+      if(n.x<0||n.x>W) n.vx*=-1;
+      if(n.y<0||n.y>H) n.vy*=-1;
+    });
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a=nodes[i], b=nodes[j];
+        const d = Math.hypot(a.x-b.x, a.y-b.y);
+        if(d < 140){
+          ctx.strokeStyle = `rgba(217,178,106,${(1-d/140)*0.18})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n=>{
+      ctx.beginPath(); ctx.arc(n.x,n.y,1.8,0,Math.PI*2);
+      ctx.fillStyle = n.c; ctx.globalAlpha = 0.75; ctx.fill(); ctx.globalAlpha = 1;
+    });
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('resize', ()=>{ resize(); initNodes(); });
+  resize(); initNodes(); tick();
+</script>
+
+</body>
+</html>
